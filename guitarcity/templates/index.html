@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block header %}
+        <div id="carouselExampleCaptions" class="carousel slide" data-ride="carousel">
+            <ol class="carousel-indicators">
+                <li data-target="#carouselExampleCaptions" data-slide-to="0" class="active"></li>
+                <li data-target="#carouselExampleCaptions" data-slide-to="1"></li>
+                <li data-target="#carouselExampleCaptions" data-slide-to="2"></li>
+            </ol>
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <img src="{{url_for('static', filename='img/home_image_500.jpg')}}" class="d-block w-100" alt="...">
+                        <div class="carousel-caption d-none d-md-block">
+                            <h5>Welcome to Guitar City</h5>
+                            <p>Check out our wide variety of guitars</p>
+                        </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="{{url_for('static', filename='img/sale_2_500_tag.jpg')}}" class="d-block w-100" alt="...">
+                        <div class="carousel-caption d-none d-md-block">
+                            <h5>Specials</h5>
+                            <p>Have a look around our current specials to grab a deal</p>
+                        </div>
+                </div>
+                <div class="carousel-item">
+                    <img src="{{url_for('static', filename='img/acoustic_500.jpg')}}" class="d-block w-100" alt="...">
+                        <div class="carousel-caption d-none d-md-block">
+                            <h5>Acoustic Guitars</h5>
+                            <p>Take a look at our wide range of acoustic guitars</p>
+                        </div>
+                    </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-target="#carouselExampleCaptions" data-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="sr-only">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-target="#carouselExampleCaptions" data-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="sr-only">Next</span>
+            </button>
+        </div>
+{% endblock %}
+
+{% block main %}
+            <!-- Welcome-->
+            <div class="container">
+                <hr>
+                <div class="row justify-content-center description_text_i mt-4">
+                    <div class="col-md-8">
+                        <h2>Welcome to Guitar City</h2>
+                        <p> Welcome to Guitar City, home of all the best guitars and guitar related goodies that you
+                        can imagine. Shop with us to find the latest range of guitars and accessories in all one place. We stock all your favourite brands
+                        from Fender to Gibson and are constantly on the lookout for new and innovative products.
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <img src="{{url_for('static', filename='img/welcome_1000x1000.jpg')}}" alt="Welcome to Guitar City" width="200px" height="200px">  
+                    </div>
+                </div>
+                <hr>
+            </div>
+            <!-- Specials-->
+        <div class="row justify-content-center flex-wrap mb-4 mt-4">
+            <div class="col-md-12 p-0">
+                <div class="zoom-wrapper-s">
+                    <img src="{{ url_for('static', filename='img/specials.jpg') }}" alt="Specials" class="bg-img-specials">
+                        <a href="{{ url_for('main.category_page', category_name='specials') }}" class="transbox_s zoom d-flex align-items-center justify-content-center text-decoration-none">
+                            <div class="text-center specials_text bg-dark-box">
+                                <p class="specials_link mb-1">Check out the specials now on</p>
+                                <p class="specials_link">SHOP SPECIALS NOW</p>
+                            </div>
+                        </a>
+                </div>
+            </div>
+        </div>
+    <!-- Shop random-->
+    <div class="container"> 
+        <div class="row mt-4 justify-content-center description_text">
+            <div class="col-md-12" style="text-align: left;">
+                <h2>Want some inspiration?</h2>
+                <p> See below for something else you may like:</p>
+            <hr>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            {% for item in similar_items %}
+                <div class="col-md-3">
+                    <div class="card h-100">
+                        <img src="{{ url_for('static', filename='img/' + item.image) }}" class="card-img-top" alt="{{ item.name }}" style="margin-top: 5px;">
+                        <div class="card-body">
+                            <h5 class="card-title description_text">{{ item.name }}</h5>
+                            {% if item.on_sale %}
+                                <p class="text-danger font-weight-bold">
+                                    ${{ '%.0f' | format(item.price - item.sale_reduction) }}
+                                    <span class="text-muted" style="text-decoration: line-through;">
+                                        ${{ '%.0f' | format(item.price) }}
+                                    </span>
+                                </p>
+                            {% else %}
+                                <p class="description_text font-weight-bold">${{ '%.0f' | format(item.price) }}</p>
+                            {% endif %}
+                            <a href="{{ url_for('main.product_detail', product_id=item.id) }}" class="btn btn-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    <!-- Shop categories -->
+    <div class="container-fluid"> 
+        <div class="row mt-4 justify-content-center description_text">
+            <div class="col-md-9" style="text-align: left;">
+                <h2>Shop our categories here:</h2>
+            <hr>
+            </div>
+        </div>
+       <div class="row justify-content-center flex-wrap gap-sp mb-4">
+                <div class="zoom-wrapper">
+                    <img src="{{ url_for('static', filename='img/classical.jpg') }}" alt="Classical" class="bg-img">
+                        <a href="{{ url_for('main.category_page', category_name='cguitars') }}" class="transbox zoom d-flex align-items-center justify-content-center text-decoration-none">
+                            <p>Classical</p>
+                        </a>
+                </div>
+                <div class="zoom-wrapper">
+                    <img src="{{ url_for('static', filename='img/acoustic_500.jpg') }}" alt="Acoustic" class="bg-img">
+                        <a href="{{ url_for('main.category_page', category_name='aguitars') }}" class="transbox zoom d-flex align-items-center justify-content-center text-decoration-none">
+                            <p>Acoustic</p>
+                        </a>
+                </div>
+                <div class="zoom-wrapper">
+                    <img src="{{ url_for('static', filename='img/elec_acc.jpg') }}" alt="Electro-Acoustic" class="bg-img">
+                        <a href="{{ url_for('main.category_page', category_name='eaguitars') }}" class="transbox zoom d-flex align-items-center justify-content-center text-decoration-none">
+                            <p>Electro-Acoustic</p>
+                        </a>
+                </div>
+                <div class="zoom-wrapper">
+                    <img src="{{ url_for('static', filename='img/home_image_500.jpg') }}" alt="Electric" class="bg-img">
+                        <a href="{{ url_for('main.category_page', category_name='eguitars') }}" class="transbox zoom d-flex align-items-center justify-content-center text-decoration-none">
+                            <p>Electric</p>
+                        </a>
+                </div>
+                <div class="zoom-wrapper">
+                    <img src="{{ url_for('static', filename='img/acc.jpg') }}" alt="Accessories" class="bg-img">
+                        <a href="{{ url_for('main.category_page', category_name='accessories') }}" class="transbox zoom d-flex align-items-center justify-content-center text-decoration-none">
+                            <p>Accessories</p>
+                        </a>
+                </div>
+        </div>
+    </div>
+{% endblock %}
+     
+
+
+

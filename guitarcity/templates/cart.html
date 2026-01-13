@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block main %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb bg-white">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+    <li class="breadcrumb-item active" aria-current="page">Cart</li>
+  </ol>
+</nav>
+
+<div class="container description_text">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+  <h2>Your Cart</h2>
+  <hr>
+
+  {% if order.items %}
+    {% for item in order.items %}
+      <div class="row mb-4">
+        <!-- Image -->
+        <div class="col-md-2">
+          <img src="{{ url_for('static', filename='img/' + item.product.image) }}"
+               class="img-fluid rounded"
+               alt="{{ item.product.name }}">
+        </div>
+
+        <!-- Details -->
+        <div class="col-md-7 description_text">
+          <h4>{{ item.product.name }}</h4>
+          {% if item.product.on_sale %}
+                <p class="card-price text-danger" style="text-align: left;">
+                    ${{ '%.2f' | format(item.product.price - item.product.sale_reduction) }}
+                        <span class="text-muted" style="text-decoration: line-through;">
+                            ${{ '%.2f' | format(item.product.price) }}
+                        </span>
+                </p>
+                {% else %}
+                <p class="card-price" style="text-align: left;">${{ '%.2f' | format(item.product.price) }}</p>
+            {% endif %}
+              
+            <!-- Stock Level -->
+            {% if item.product.stock == 0 %}
+              <p style="color:red;">❌ Out of stock</p>
+                {% elif item.product.stock <= 4 %}
+                  <p style="color:orange;">⚠️ Only {{ item.product.stock }} left!</p>
+                {% else %}
+                  <p style="color:green;">✅ In stock - {{ item.product.stock }} left</p>
+            {% endif %}
+
+            <!-- Quantity form -->
+            <form action="{{ url_for('main.update_quantity') }}" method="POST" class="form-inline">
+              <input type="hidden" name="product_id" value="{{ item.product.id }}">
+              <label for="quantity">Quantity:</label>
+              <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="form-control mx-2" style="width: 70px;">
+              <button type="submit" class="btn btn-primary">Update</button>
+            </form>
+
+            <!-- Subtotal -->
+            {% if item.product.on_sale %}
+              {% set unit_price = item.product.price - item.product.sale_reduction %}
+              {% else %}
+                  {% set unit_price = item.product.price %}
+            {% endif %}
+              <p class="mt-2"><strong>Subtotal:</strong> ${{ '%.2f' | format(item.quantity * unit_price) }}</p>
+        </div>
+
+        <!-- Remove -->
+        <div class="col-md-1 align-self-top">
+          <form action="{{ url_for('main.deleteorderitem') }}" method="POST">
+            <input type="hidden" name="id" value="{{ item.product.id }}">
+            <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+          </form>
+        </div>
+      </div>
+      <hr>
+    {% endfor %}
+
+    <!-- Cart Total -->
+    <div class="row">
+      <div class="col-md-6">
+        <h4>Total: ${{ '%.2f' | format(totalprice) }}</h4>
+        <br>
+        <a href="{{ url_for('main.checkout') }}" class="btn btn-success">Proceed to Checkout</a>
+      </div>
+    </div>
+  {% else %}
+    <p>Your cart is empty.</p>
+  {% endif %}
+</div>
+</div>
+</div>
+<br>
+<br>
+{% endblock %}
+

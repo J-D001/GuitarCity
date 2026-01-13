@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block main %}       
+            <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white">
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.category_page', category_name=category.slug) }}">{{ category.name }}</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+                    </ol>
+                </nav>
+
+            <div class="row justify-content-center">
+                <div class="col-md-4" style=" text-align: left;">
+                    <div class="card h-100">
+                        <img src="{{ url_for('static', filename='img/' + product.image) }}" style="padding-top: 10px;" class="card-img-top" alt="{{ product.name }}">
+                            <div class="card-body">
+                                <hr>
+                                <h5 class="card-name">{{ product.name }}</h5>
+                            </div>
+                    </div>
+                </div>
+                <div class="col-md-4" style="margin-left: 10px;">
+                    <div class="card bg-primary text-left h-100">
+                            <div class="card-body text-left" sytle="background-color: blue;">
+                                {% if product.on_sale %}
+                                    <p class="card-price text-danger text-left">
+                                        ${{ '%.0f' | format(product.price - product.sale_reduction) }}
+                                            <span class="text-muted text-left" style="text-decoration: line-through;">
+                                                 ${{ '%.0f' | format(product.price) }}
+                                            </span>
+                                        </p>
+                                {% else %}
+                                    <p class="card-price text-left">${{ '%.0f' | format(product.price) }}</p>
+                                {% endif %}
+                                <hr>
+                                <p class="card-detail-name">{{ product.name }}</p>
+                                <hr>
+                                {% if product.stock == 0 %}
+                                    <p style="color:red;">❌ Out of stock</p>
+                                {% elif product.stock <= 4 %}
+                                <p style="color:orange;">⚠️ Only {{ product.stock }} left!</p>
+                                {% else %}
+                                <p style="color:green;">✅ In stock - {{ product.stock }} left</p>
+                                {% endif %}
+                                <hr>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <form action="{{ url_for('main.order') }}" method="post" class="d-flex align-items-center gap-2">
+                                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                                                <div class="form-group mb-0">
+                                                    <label for="quantity" class="form-label mb-0">Qty:</label>
+                                                    <input type="number"name="quantity" id="quantity" class="form-control" min="1" max="{{ product.stock }}" value="1" style="width: 80px;" {% if product.stock == 0 %}disabled{% endif %}>
+                                                </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4" style="margin-top: 10px;">
+                                                <button type="submit" class="btn btn-product" {% if product.stock == 0 %}disabled style="cursor: not-allowed; opacity: 0.6;"{% endif %}>
+                                                {% if product.stock == 0 %}Out of Stock{% else %}Add to Cart{% endif %}
+                                                </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4" style="margin-top: 10px;">
+                                        <form action="{{ url_for('main.buy_now') }}" method="POST">
+                                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                                                <button type="submit" class="btn btn-buynow" {% if product.stock == 0 %}disabled{% endif %}>
+                                                    Buy Now
+                                                </button>
+                                        </form>
+                                    </div>
+                                </div>
+                                    <!-- Wishlist icon -->
+                                <div class="d-flex align-items-center" style="padding-top: 10px; gap: 8px;">
+                                    <form action="{{ url_for('main.wishlist') }}" method="POST" class="wishlist-form" data-product-id="{{ product.id }}">
+                                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                                            <button type="submit" class="wishlist-btn" title="Add to Wishlist" style="background: none; border: none;">
+                                                <svg class="wishlist-icon w-6 h-6 {% if product.id|string in wishlist_ids %}text-red-600{% else %}text-gray-400{% endif %}"
+                                                    width="35" height="35" fill="{% if product.id|string in wishlist_ids %}currentColor{% else %}none{% endif %}" viewBox="0 0 24 24">
+                                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.01 6.001C6.5 1 1 8 5.782 13.001L12.011 20l6.23-7C23 8 17.5 1 12.01 6.002Z" />
+                                                </svg>
+                                            </button>
+                                    </form>
+                                    <span class="wishlist-label description_text" style="font-weight: 500; color: 8a7165;">Add to Wishlist</span>
+                                </div>
+                                <hr>
+                                <div>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 64 64"><path d="M63 32c0-.33.47.72-6-12.21A5 5 0 0 0 52.53 17H37V9a1 1 0 0 0-1-1H20a1 1 0 0 0-1 1v5a1 1 0 0 0 2 0v-4h4v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4h4v12H21v-4a1 1 0 0 0-2 0v4H4a1 1 0 0 0-1 1v13H2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4.07a8 8 0 0 0 15.86 0H23a1 1 0 0 0 0-2h-1.06a8 8 0 0 0-15.88 0H3v-9h5a1 1 0 0 0 0-2H5V24h4v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4h4v12h-7a1 1 0 0 0 0 2h23v9h-3a1 1 0 0 0 0 2h7.07a8 8 0 0 0 15.86 0H62a1 1 0 0 0 1-1V32zM29 13h-2v-3h2zm-9 35a6 6 0 1 1-6-6 6 6 0 0 1 6 6zm-7-21h-2v-3h2zm16-3v3h-2v-3zm-8 12V24h4v4a1 1 0 0 0 1 1h4a1 1 0 0 0 1-1v-4h4v12zm40 11h-6.06a8.4 8.4 0 0 0-.94-2.83 1 1 0 0 0-1.76.95 6 6 0 1 1-2.39-2.39 1 1 0 0 0 1.36-.4c.92-1.71-3.16-2.53-5.28-2.25A8 8 0 0 0 39.06 47H37V19h15.53a3.1 3.1 0 0 1 2.86 2H49a1 1 0 0 0 0 2h7.38l4 8H43v-8h2a1 1 0 0 0 0-2h-3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h19v3a4 4 0 0 0 0 8zm0-5a2 2 0 0 1 0-4z"/><path d="M47 44a4 4 0 1 0 4 4 4 4 0 0 0-4-4zm0 6a2 2 0 1 1 2-2 2 2 0 0 1-2 2zM10 48a4 4 0 1 0 4-4 4 4 0 0 0-4 4zm6 0a2 2 0 1 1-2-2 2 2 0 0 1 2 2zM28 47h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2zM44 35h-2a1 1 0 0 0 0 2h2a1 1 0 0 0 0-2z"/></svg>
+                                    <span class="description_text" style="padding-left: 5px"> Free shipping Australia wide for orders over $100* </span>
+                                </div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4 justify-content-center">
+                <div class="col-md-8" style="text-align: left;">
+                    <!-- Tab navigation -->
+                    <ul class="nav nav-tabs mt-2" id="productTab" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" id="info-tab" data-toggle="tab" href="#info" role="tab">Product Information</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="features-tab" data-toggle="tab" href="#features" role="tab">Features</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" id="returns-tab" data-toggle="tab" href="#returns" role="tab">Returns Policy</a>
+                        </li>
+                    </ul>
+                    <!-- Tab content -->
+                    <div class="tab-content p-3 border border-top-0" id="productTabContent">
+                        <div class="tab-pane fade show active" id="info" role="tabpanel">
+                            <p class="card-detail description_text">{{ product.description }}</p>
+                        </div>
+                        <div class="tab-pane fade description_text" id="features" role="tabpanel">
+                            {% if product.features %}
+                                <ul>
+                                    {% for feature in product.features.split('\n') %}
+                                        <li>{{ feature }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p>No features listed.</p>
+                            {% endif %}
+                        </div>
+                        <div class="tab-pane fade description_text" id="returns" role="tabpanel">
+                            <p class="card-detail description_text">Within 30 days of receiving your order you may return it 
+                                to us (providing it is unopened and in perfect condition) for a refund, exchange or credit. 
+                                Items that have been opened (even if unused) may be accepted back at our discretion for store credit 
+                                or exchange only.</p>
+                        </div>
+                    </div>
+                </div>
+        </div>
+        
+
+    <!-- Find some similar products, for now use what is from the category -->
+        <div class="row mt-4 justify-content-center description_text">
+            <div class="col-md-8" style="text-align: left;">
+                <h2>Similar Items</h2>
+                <p> See below for something else you may like:</p>
+            <hr>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            {% for item in similar_items %}
+                <div class="col-md-2 mb-4">
+                    <div class="card h-100">
+                        <img src="{{ url_for('static', filename='img/' + item.image) }}" class="card-img-top" alt="{{ item.name }}" style="margin-top: 5px;">
+                        <div class="card-body">
+                            <h5 class="card-title description_text">{{ item.name }}</h5>
+                            {% if item.on_sale %}
+                                <p class="text-danger font-weight-bold">
+                                    ${{ '%.0f' | format(item.price - item.sale_reduction) }}
+                                    <span class="text-muted" style="text-decoration: line-through;">
+                                        ${{ '%.0f' | format(item.price) }}
+                                    </span>
+                                </p>
+                            {% else %}
+                                <p class="description_text font-weight-bold">${{ '%.0f' | format(item.price) }}</p>
+                            {% endif %}
+                            <a href="{{ url_for('main.product_detail', product_id=item.id) }}" class="btn btn-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+{% endblock %}    

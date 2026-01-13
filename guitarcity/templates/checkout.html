@@ -1,0 +1,370 @@
+{% extends 'base.html' %}
+{% import "bootstrap/wtf.html" as wtf %}
+
+{% block main %}
+{% if cart_items %}
+    <div class="container description_text">
+        <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+        <div class="row mt-4">
+            <div class="col-md-10">
+                <h1>Cart Summary</h1>
+                <table class="table" style="background-color: rgb(231, 222, 222);">
+                    <thead class="description_text">
+                        <tr class="fw-bold" style="border-bottom: 2px solid #8a7165;">
+                            <th style="border-bottom: 2px solid #8a7165;">Item</th>
+                            <th class="text-center" style="border-bottom: 2px solid #8a7165;">Qty</th>
+                            <th class="text-end" style="border-bottom: 2px solid #8a7165;">Price</th>
+                            <th class="text-end" style="border-bottom: 2px solid #8a7165;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="description_text" style="background-color: rgb(249, 245, 245);">
+                        {% for item in cart_items %}
+                            {% if item.product.on_sale %}
+                                {% set unit_price = item.product.price - item.product.sale_reduction %}
+                            {% else %}
+                                {% set unit_price = item.product.price %}
+                            {% endif %}
+                            <tr>
+                                <td>
+                                    {{ item.product.name }}
+                                        {% if item.product.on_sale %}
+                                            <span class="badge bg-danger ms-2" style="color: white;">🔥 On Sale</span>
+                                        {% endif %}
+                                </td>
+                                    <td class="text-center">{{ item.quantity }}</td>
+                                    <td class="text-end">
+                                        {% if item.product.on_sale %}
+                                            <span class="text-danger">${{ '%.2f' | format(unit_price) }}</span>
+                                        {% else %}
+                                            ${{ '%.2f' | format(unit_price) }}
+                                        {% endif %}
+                                    </td>
+                                <td class="text-end">${{ '%.2f' | format(unit_price * item.quantity) }}</td>
+                            </tr>
+                        {% endfor %}
+                            <tr class="fw-bold">
+                                <td colspan="3" class="text-end fw-bold" style="font-weight: bold; text-align: right;">Subtotal:</td>
+                                <td class="text-end" style="font-weight: bold;">${{ '%.2f' | format(cart_total) }}</td>
+                            </tr>
+                        {% if cart_total < 100 %}
+                            <tr class="fw-bold" >
+                                <td colspan="3" class="text-end" style="text-align: right;">
+                                    Shipping: <small class="text-muted" style="text-align: right;">(Orders under $100 incur $20 flat fee)</small>
+                                </td>
+                                <td class="text-end">${{ '%.2f' | format(20.00) }}</td>
+                            </tr>
+                        {% else %}
+                            <tr class="fw-bold">
+                                <td colspan="4" class="text-end text-success" style="text-align: right;">
+                                    Shipping: 🎉 Free shipping applied — you saved $20!
+                                </td>
+                            </tr>
+                        {% endif %}
+                        <tr class="fw-bold" style="border-top: 2px solid #8a7165; border-bottom: 2px solid #8a7165; background-color: rgb(231, 222, 222);">
+                            <td colspan="3" class="text-end" style="font-weight: bold; text-align: right;">Total:</td>
+                            <td class="text-end" style="font-weight: bold;">
+                                {% if cart_total < 100 %}
+                                    ${{ '%.2f' | format(cart_total + 20) }}
+                                {% else %}
+                                    ${{ '%.2f' | format(cart_total) }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endif %}
+    <section>  
+        <div class="container description_text">
+            <div class="row">
+                <div class = "col-md-8">
+                    <h1>Checkout</h1>
+                    <p>
+                        Thank you for your shopping at Guitar City. Please provide your details and we will process you order. Thank you! 
+                    </p>
+                </div>
+            </div>
+            <div class="row">
+                <div class = "col-md-8">
+                    <h3>Details</h3>
+                    <p> Please enter your details below: <span style="color:red;">* - Required Fields</span></p>
+                    <hr style="height:1px; border:none; color:#8a7165; background-color: #8a7165;">
+                </div>
+            </div>
+            <form method="post">
+                {{ form.hidden_tag() }}
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.firstname.id }}">
+                                    {{ form.firstname.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.firstname(class="form-control", placeholder="First Name") }}
+                                    {% for error in form.firstname.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label for="{{ form.surname.id }}">
+                                    {{ form.surname.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.surname(class="form-control", placeholder="Last Name") }}
+                                    {% for error in form.surname.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.email.label }}<span style="color:red;">*</span>
+                                {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="you@gmail.com") }}
+                                {% for error in form.email.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.confirm_email.label }}<span style="color:red;">*</span>
+                                {{ form.confirm_email(class="form-control" + (" is-invalid" if form.confirm_email.errors else ""), placeholder="you@gmail.com") }}
+                                {% for error in form.confirm_email.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                {{ form.phone.label }}<span style="color:red;">*</span>
+                                {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="+610412345678") }}
+                                {% for error in form.phone.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Shipping details go here, use a radial to check if the information is the same as billing-->
+                    <div class="row">
+                        <div class = "col-md-8">
+                            <h3>Shipping Address</h3>
+                            <p> Please enter your shipping information below: <span style="color:red;">* - Required Fields</span></p>
+                            <hr style="height:1px; border:none; color:#8a7165; background-color: #8a7165;">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.ship_address_street.id }}">
+                                    {{ form.ship_address_street.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.ship_address_street(class="form-control", placeholder="10 The Street") }}
+                                    {% for error in form.ship_address_street.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="{{ form.ship_address_city.id }}">
+                                    {{ form.ship_address_city.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.ship_address_city(class="form-control", placeholder="Melbourne") }}
+                                    {% for error in form.ship_address_city.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="{{ form.ship_address_state.id }}">
+                                    {{ form.ship_address_state.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.ship_address_state(class="form-control", placeholder="VIC") }}
+                                    {% for error in form.ship_address_state.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="{{ form.ship_address_postcode.id }}">
+                                    {{ form.ship_address_postcode.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.ship_address_postcode(class="form-control", placeholder="3000") }}
+                                    {% for error in form.ship_address_postcode.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.ship_address_country.id }}">
+                                    {{ form.ship_address_country.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.ship_address_country(class="form-control", placeholder="Australia") }}
+                                    {% for error in form.ship_address_country.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <p>
+                            Is the shipping address the same as billing address? 
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8">
+                            {{ wtf.form_field(form.same_as_shipping) }}
+                        </div>
+                    </div>
+                <!-- Billing fields container -->
+                <div id="billing-section" style="display: none;">
+                    <div class="row mt-4">
+                        <div class="col-md-8">
+                            <h3>Billing Address</h3>
+                            <p> Please enter your billing address below: <span style="color:red;">* - Required Fields</span></p>
+                            <hr style="height:1px; border:none; color:#8a7165; background-color: #8a7165;">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.bill_address_street.id }}">
+                                    {{ form.bill_address_street.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.bill_address_street(class="form-control", placeholder="10 The Street") }}
+                                    {% for error in form.bill_address_street.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3">
+                             <div class="form-group">
+                                <label for="{{ form.bill_address_city.id }}">
+                                    {{ form.bill_address_city.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.bill_address_city(class="form-control", placeholder="Melbourne") }}
+                                    {% for error in form.bill_address_city.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="{{ form.bill_address_state.id }}">
+                                    {{ form.bill_address_state.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.bill_address_state(class="form-control", placeholder="VIC") }}
+                                    {% for error in form.bill_address_state.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="form-group">
+                                <label for="{{ form.bill_address_postcode.id }}">
+                                    {{ form.bill_address_postcode.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.bill_address_postcode(class="form-control", placeholder="3000") }}
+                                    {% for error in form.bill_address_postcode.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="{{ form.bill_address_country.id }}">
+                                    {{ form.bill_address_country.label.text }} <span style="color:red;">*</span>
+                                </label>
+                                    {{ form.bill_address_country(class="form-control", placeholder="Austrlia") }}
+                                    {% for error in form.bill_address_country.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Payment fields -->
+                <div class="row mt-4">
+                    <div class="col-md-8">
+                        <h3>Payment Details</h3>
+                        <p> Please enter your payment details below: <span style="color:red;">* - Required Fields</span></p> 
+                        <hr style="height:1px; border:none; color:#8a7165; background-color: #8a7165;">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="{{ form.payment_name.id }}">
+                                {{ form.payment_name.label.text }} <span style="color:red;">*</span>
+                            </label>
+                                {{ form.payment_name(class="form-control", placeholder="Name") }}
+                                {% for error in form.payment_name.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            {{ form.payment_cc.label }}<span style="color:red;">*</span>
+                            {{ form.payment_cc(class="form-control" + (" is-invalid" if form.payment_cc.errors else ""), placeholder="1234123412341234") }}
+                                {% for error in form.payment_cc.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            {{ form.expiry_date.label }}<span style="color:red;">*</span>
+                            {{ form.expiry_date(class="form-control" + (" is-invalid" if form.expiry_date.errors else ""), placeholder="MM/YY") }}
+                                {% for error in form.expiry_date.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                    <div class="form-group">
+                            {{ form.cvv.label }}<span style="color:red;">*</span>
+                            {{ form.cvv(class="form-control" + (" is-invalid" if form.cvv.errors else ""), placeholder="3 or 4 Digits") }}
+                                {% for error in form.cvv.errors %}
+                                    <div class="invalid-feedback d-block">{{ error }}</div>
+                                {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="row">
+                    <div class="col">
+                        {{ wtf.form_field(form.submit, label="Review", class="btn btn-success") }}
+                    </div>
+                </div>
+            </form>
+            <br>
+        </div>
+    </div>
+    </div>
+    </section>
+{% endblock %}

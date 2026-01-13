@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- This is how you leave a comment in the HTML section of the document. -->
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Guitar City</title>
+
+    
+<!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
+        integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+
+<!-- Custom CSS-->
+    <link rel="stylesheet" href="{{url_for('static', filename='css/custom_style.css')}}"> 
+
+</head>
+
+<body>
+
+    <!-- Contains the heading, navigation and banner image -->
+        <header>
+        <nav class="navbar navbar-expand-lg navbar-light bg-white">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}" >
+                <img src="{{url_for('static', filename='img/logo.jpg')}}" width="300px" height="80px"></a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarTogglerDemo02" aria-controls="navbarTogglerDemo02" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+            <div class="collapse navbar-collapse" id="navbarTogglerDemo02">
+                    <ul class="navbar-nav mr-auto mt-2 mt-lg-0 li">
+                        <li class="nav-item li_nav">
+                            <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="{{ url_for('main.index') }}">
+                                Home
+                            </a>
+                        </li>
+
+                        <li class="nav-item li_nav">
+                            <a class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}" href="{{ url_for('main.about') }}">
+                            About Us
+                            </a>
+                        </li>
+                        <li class="nav-item li_nav">
+                            <a class="nav-link {% if request.endpoint == 'main.contact' %}active{% endif %}" href="{{ url_for('main.contact') }}">
+                                Contact
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown li_nav">
+                            <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-expanded="false">
+                                Shop Categories
+                            </a>
+                            <div class="dropdown-menu">
+                                {% for cat in nav_categories %}
+                                    {% if cat.slug not in ['accessories', 'new', 'specials'] %}
+                                        <a class="dropdown-item" href="{{ url_for('main.category_page', category_name=cat.slug) }}">
+                                            {{ cat.name }} Guitars
+                                        </a>
+                                    {% endif %}
+                                {% endfor %}
+                                <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" href="{{ url_for('main.category_page', category_name='accessories') }}">Accessories</a>
+                                
+                            </div>
+                        </li>
+
+                        <li class="nav-item li_nav">
+                            <a class="nav-link {% if category == 'new' %}active{% endif %}" href="{{ url_for('main.category_page', category_name='new') }}">
+                                New In
+                            </a>
+                        </li>
+
+                        <li class="nav-item li_nav">
+                            <a class="nav-link {% if category == 'specials' %}active{% endif %}" href="{{ url_for('main.category_page', category_name='specials') }}">
+                                Specials
+                            </a>
+                        </li>
+                    </ul>
+                <form class="form-inline my-2 my-lg-0" action="{{ url_for('main.search') }}" method="GET">
+                    <input class="form-control mr-sm-2" type="search" name="q" placeholder="Search" aria-label="Search">
+                        <button class="btn btn-outline-success my-2 my-sm-0" type="submit">Search</button>
+                </form>
+
+                <!-- Wishlist here -->
+                <div class="d-inline-block position-relative" style="margin-left: 10px;">
+                    <a href="{{ url_for('main.wishlist') }}">
+                        <svg class="w-6 h-6 text-gray-800 dark:text-white" style="color: #8a7165;" width="40" height="40" fill="none" viewBox="0 0 24 24">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12.01 6.001C6.5 1 1 8 5.782 13.001L12.011 20l6.23-7C23 8 17.5 1 12.01 6.002Z" />
+                        </svg>
+                    </a>
+                    <span class="icon-badge {% if wishlist_count == 0 %}d-none{% endif %}">{{ wishlist_count }}</span>
+                </div>
+                <!-- Cart here -->
+                <div class="d-inline-block position-relative" style="margin-right: 0px;">
+                    <a href="{{ url_for('main.cart') }}">
+                        <svg class="w-6 h-6 text-gray-800 dark:text-white" style="color: #8a7165;" width="40" height="40" fill="none" viewBox="0 0 24 24">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M5 4h1.5L9 16m0 0h8m-8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-8.5-3h9.25L19 7H7.312" />
+                        </svg>
+                    </a>
+                    {% if cart_count > 0 %}
+                        <span class="icon-badge">{{ cart_count }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+        <div class="infobar">
+                    <div class="row">
+                        <div class="col-md-4" id="infobar_text">
+                            <p><svg class="w-6 h-6 text-gray-800 dark:text-white" style="color: #8a7165;" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h6l2 4m-8-4v8m0-8V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v9h2m8 0H9m4 0h2m4 0h2v-4m0 0h-5m3.5 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm-10 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/>
+                            </svg> Orders over $100 ship free. Anywhere Australia wide*</p>
+                        </div>
+                        <div class="col-md-4" id="infobar_text">
+                            <p><svg class="w-6 h-6 text-gray-800 dark:text-white" style="color: #8a7165;" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3M3.22302 14C4.13247 18.008 7.71683 21 12 21c4.9706 0 9-4.0294 9-9 0-4.97056-4.0294-9-9-9-3.72916 0-6.92858 2.26806-8.29409 5.5M7 9H3V5"/>
+                            </svg>30 Day Return Guarantee</p>
+                        </div>
+                        <div class="col-md-4" id="infobar_text">
+                            <p><svg class="w-6 h-6 text-gray-800 dark:text-white" style="color: #8a7165;" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.427 14.768 17.2 13.542a1.733 1.733 0 0 0-2.45 0l-.613.613a1.732 1.732 0 0 1-2.45 0l-1.838-1.84a1.735 1.735 0 0 1 0-2.452l.612-.613a1.735 1.735 0 0 0 0-2.452L9.237 5.572a1.6 1.6 0 0 0-2.45 0c-3.223 3.2-1.702 6.896 1.519 10.117 3.22 3.221 6.914 4.745 10.12 1.535a1.601 1.601 0 0 0 0-2.456Z"/>
+                            </svg>We're here to help! Call 1300 1234 567</p>
+                        </div>
+                    </div>
+        </div>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="w-100">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible fade show text-center rounded-0 mx-0 alert-slide" role="alert">
+                                {{ message }}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+        {% block header %}{% endblock %}
+       
+        </header>
+
+        <!-- Contains the main content of the website, divided into sections -->
+    <div class="container-fluid">
+        <main>
+            {% block main %}{% endblock %}
+        </main>
+    </div>        
+
+
+
+    <!-- Footer of the website --> 
+    <footer>
+        <!-- Contact form -->
+            <section>
+                <div>
+                    <h2 class="contactus_title">Stay up to date!</h2>
+                    <p class="contactus_form">To keep up to date with everything new and our <br> 
+                        latest offers please enter your email:</p>
+                        <form method="POST" action="{{ url_for('main.subscribe') }}" class="contactus">
+                            <input class="contactus_form_inputs_a" type="email" name="email" id="email" placeholder="you@example.com" required>
+                            <input class="contactus_form_inputs_b" type="submit" value="SUBMIT">
+                        </form>
+                </div>
+            </section>
+        
+        <!-- Links and other info  -->
+        <div class="footer-links">
+            <div class="row">
+                <div class="col-md-3">
+                    <ul class="footer-links">
+                        <li><p class="footerinfo">Shop Now</p></li>
+                        <li><a class="footer-links" href="{{ url_for('main.category_page', category_name='cguitars') }}">Classical Guitars</a></li>
+                        <li><a class="footer-links" href="{{ url_for('main.category_page', category_name='aguitars') }}">Acoustic Guitars</a></li>
+                        <li><a class="footer-links" href="{{ url_for('main.category_page', category_name='eaguitars') }}">Electro-Acoustic Guitars</a></li>
+                        <li><a class="footer-links" href="{{ url_for('main.category_page', category_name='eguitars') }}">Electric Guitars</a></li>
+                        <li><a class="footer-links" href="{{ url_for('main.category_page', category_name='accessories') }}">Accessories</a></li>
+                        <li><a class="footer-links" href="{{ url_for('main.category_page', category_name='new') }}">New In</a></li>
+                        <li><a class="footer-links" href="{{ url_for('main.category_page', category_name='specials') }}">Specials</a></li>
+                    </ul>
+                    <br>
+                </div>
+                <div class="col-md-3">
+                    <ul class="footer-links">
+                        <li><p class="footerinfo">Customer Support</p></li>
+                        <li><p class="footer_text">Mon to Fri 9am - 6pm</a></li>
+                        <li><p class="footer_text">Sat 10am - 5pm</a></li>
+                        <li><p class="footer_text">(Standard Eastern Time)</a></li>
+                        <br>
+                        <li><p class="footer_text" style="font-weight: bold;">1300 1234 567</a></li>
+                        <li><p class="footer_text" style="font-weight: bold;">support@guitarcity.com.au</a></li>
+                        <br>
+                        <li class="social-icons-wrap">
+                            <a class="" href="https://www.facebook.com">
+                            <img class="" src="{{url_for('static', filename='img/icons/fb.svg')}}"></a>
+                            <a class="" href="https://www.instagram.com">
+                                <img class="" src="{{url_for('static', filename='img/icons/insta.svg')}}"></a>
+                                <a class="" href="https://www.tiktok.com">
+                                    <img class="" width="24px" height="24px" src="{{url_for('static', filename='img/icons/tt.png')}}"></a>
+                                    <a class="" href="http://www.youtube.com">
+                            <img class="" src="{{url_for('static', filename='img/icons/yt.svg')}}"></a></div>
+                        </div>
+                    </ul>
+                    <br>
+                </div>
+            </div>
+        </div>
+        <div class="footer">
+            <p style="font-size:12px; text-align: center; color:#8a7165; padding-bottom: 5px;">© Guitar City, 2025 | Website by James Dickerson</p>
+        </div>
+    </footer>
+
+<!-- jQuery first, then Popper.js, then Bootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"
+        integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo"
+        crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
+        integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+        crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"
+        integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
+        crossorigin="anonymous"></script>
+    <script src="{{ url_for('static', filename='js/flash_auto_dismiss.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/wishlist_remove.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/wishlist-form.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/shipping.js') }}"></script>
+</body>
+
+</html>
+

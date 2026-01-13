@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block main %}
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-white">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Contact Us</li>
+            </ol>
+        </nav>
+        <div class="contact-container">
+            <div class="contact-left">
+                <form action="{{ url_for('main.contact_form') }}" method="POST" class="contact-left">
+                    <div class="contact-left-title">
+                        <h2>Get in touch</h2>
+                        <hr>
+                    </div>
+                    <input type="text" name="name" placeholder="Your Name" class="contact-inputs" required>
+                    <input type="email" name="email" placeholder="Your Email" class="contact-inputs" required>
+                    <textarea name="message" placeholder="Your Message Here" class="contact-inputs" required></textarea>
+                    <button type="submit">Submit</button>
+                </form>
+            </div>
+            <div class="contact-right">
+                <div class="contact-right-title">
+                    <h2>Customer Support</h2>
+                    <hr>
+                </div>
+                <ul class="footer-links">
+                    <li><p class="footer_text">Mon to Fri 9am - 6pm</a></li>
+                    <li><p class="footer_text">Sat 10am - 5pm</a></li>
+                    <li><p class="footer_text">(Standard Eastern Time)</a></li>
+                    <br>
+                    <li><p class="footer_text" style="font-weight: bold;">1300 1234 567</a></li>
+                    <li><p class="footer_text" style="font-weight: bold;">support@guitarcity.com.au</a></li>
+                </ul>
+                <p style="padding-bottom: 190px;"></p>   
+            </div>
+        </div>
+{% endblock %}

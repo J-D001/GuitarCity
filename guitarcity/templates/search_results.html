@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block main %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-white">
+        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Search</li>
+    </ol>
+</nav> 
+
+    <div class="row justify-content-center text-align-left description_text">
+        <div class="col-md-4 description-text">
+            <h2>Search Results for “{{ query }}”</h2>
+        </div>
+        <div class="col-md-4 description_text">
+            <div class="sort-by">
+	            <span>Sort by:</span>
+	                <select id="sort-by-select" class="SortBy-select" onchange="location.href=this.value;">
+                        <option disabled selected value="">Sort products by…</option>
+                            <option value="{{ url_for('main.sorted_search', criteria='brand:asc') }}">
+                                Brand Name A–Z
+                            </option>
+                            <option value="{{ url_for('main.sorted_search', criteria='brand:desc') }}">
+                                Brand Name Z–A
+                            </option>
+                            <option value="{{ url_for('main.sorted_search', criteria='price:asc') }}">
+                                Price (Low to High)
+                            </option>
+                            <option value="{{ url_for('main.sorted_search', criteria='price:desc') }}">
+                                Price (High to Low)
+                            </option>
+                        </select>
+            </div>
+            {% if criteria %}
+                <p class="mt-2 text-muted">
+                    Currently sorted by:
+                        {% if criteria == 'brand:asc' %}Brand Name A–Z
+                        {% elif criteria == 'brand:desc' %}Brand Name Z–A
+                        {% elif criteria == 'price:asc' %}Price (Low to High)
+                        {% elif criteria == 'price:desc' %}Price (High to Low)
+                        {% else %}{{ criteria | capitalize }}
+                        {% endif %}
+                </p>
+            {% endif %}
+        </div>
+    </div>
+    <hr>
+    {% set items = results if results is defined else products %}
+    {% if items %}
+    <div class="container"> 
+      <div class="row g-4">
+        {% for product in items %}
+          <div class="col-12 col-sm-6 col-md-3 mb-4"> <!-- wrapping to give us the size we want across various screen sizes -->
+                <div class="card h-100">
+                    <img src="{{ url_for('static', filename='img/' + product.image) }}" style="padding-top: 10px;" class="card-img-top" alt="...">
+                        <div class="card-body">
+                            <hr>
+                            <h5 class="card-name">{{ product.name }}</h5>
+                            {% if product.on_sale %}
+                                <p class="card-price text-danger">
+                                ${{ '%.0f' | format(product.price - product.sale_reduction) }}
+                                    <span class="text-muted" style="text-decoration: line-through;">
+                                        ${{ '%.0f' | format(product.price) }}
+                                    </span>
+                                </p>
+                            {% else %}
+                            <p class="card-price">${{ '%.0f' | format(product.price) }}</p>
+                            {% endif %}
+                            {% if product.stock == 0 %}
+                                <p class="card-name" style="color: red;">
+                                ❌ Out of stock
+                                </p>
+                            {% elif product.stock <= 4 %}
+                                <p class="card-name" style="color: orange;">
+                                ⚠️ Low stock ({{ product.stock }})
+                                </p>
+                            {% else %}
+                                <p class="card-name" style="color: green;">
+                                ✅ In stock ({{ product.stock }})
+                                </p>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer">
+                            <small class="text-muted"><a href="{{ url_for('main.product_detail', product_id=product.id) }}" class="btn btn-primary">Details</a></small>
+                            <!-- this is the check out icon -->
+                            <form action="{{ url_for('main.order') }}" method="POST" style="display: inline; float: right;">
+                                <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <button type="submit" class="add-to-cart-btn p-0" title="Add to Cart" style="background: none; border: none;">
+                                        <svg class="add-to-cart-icon w-6 h-6" style="float: right; padding-top: 5px;" xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="none" viewBox="0 0 24 24">
+                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4h1.5L9 16m0 0h8m-8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-8.5-3h9.25L19 7h-1M8 7h-.688M13 5v4m-2-2h4"/>
+                                        </svg>
+                                    </button>
+                            </form>
+                            <!-- this is the wishlist icon -->
+                            <form action="{{ url_for('main.wishlist') }}" method="POST" class="wishlist-form" data-product-id="{{ product.id }}" style="display: inline; float: right;">
+                                <input type="hidden" name="product_id" value="{{ product.id }}">
+                                    <button type="submit" class="wishlist-btn" title="Add to Wishlist" style="background: none; border: none;">
+                                            <svg class="wishlist-icon w-6 h-6 {% if product.id|string in wishlist_ids %}text-red-600{% else %}text-gray-400{% endif %}" xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="{% if product.id|string in wishlist_ids %}currentColor{% else %}none{% endif %}" viewBox="0 0 24 24">
+                                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.01 6.001C6.5 1 1 8 5.782 13.001L12.011 20l6.23-7C23 8 17.5 1 12.01 6.002Z" />
+                                            </svg>
+                                    </button>
+                            </form>
+                        </div>
+                </div>
+            </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>No products found.</p>
+      </div>
+    {% endif %}
+
+{% endblock %}

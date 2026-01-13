@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block main %}
+    <div class="container description_text text-center mt-5">
+        <div>
+            <h1>Error - 404</h1>
+            <img src="{{url_for('static', filename='img/404.jpg')}}" width="400px" height="250px"></a>
+            <p style="padding-top: 10px;">Sorry, we can not find your page, a bit more than a broken string!</p>
+        </div>
+        <div></div>
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary mt-3">Return to Home</a>
+        </div>
+    </div>
+<br>
+{% endblock %}

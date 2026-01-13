@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block main %}
+            <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white">
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Accessories</li>
+                    </ol>
+            </nav>
+            
+                <div class="row justify-content-center">
+                    <div class="col-md-8 description_text">
+                        <h2>About Us</h2>  
+                        <p class="description_text">Welcome to Guitar City........ </p>
+                        <p class="description_text">We started this venture to offer you the finest range of guitars and guitar related accessories all in a one 
+                            stop shop, no confusion with other instruments, no time wasted sifting through items that you do not need.</p>
+                        <p class="description_text">Our vision is to provide you with the best prices and speedy delivery across all of Australia on a wide 
+                            variety of stock from the most famous brand names to the smallest makers.
+                        </p>
+                        <p class="description_text">Should you have any queries, want know stock levels, are searching for something we do not stock,
+                            please head over to the <a href="contact.html" class="contact-link"> "Contact us"</a> page and send through an enquiry and we will do our best to help you out.  
+                        </p>
+                        <p class="description_text">We hope you enjoy your shopping experience with us and hope to see you back here again soon.  
+                        </p>
+                    </div>
+                </div>
+    <br>
+{% endblock %}

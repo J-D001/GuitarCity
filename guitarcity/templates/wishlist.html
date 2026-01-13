@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block main %}
+            <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb bg-white">
+                        <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Wish list</li>
+                    </ol>
+            </nav>
+            <div class="row justify-content-center">
+                    <div class="col-md-4 description_text">
+                        <h2>Your Wishlist</h2>
+                            <p class="description_text">Save your favourite guitars and come back anytime. Items remain in your list until you remove them or they sell out!</p>
+                    </div>
+                    <div class="col-md-2 description_text" style="margin-left: 50px;">
+                        <form id="clear-wishlist-form" method="POST" action="{{ url_for('main.clear_wishlist') }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">🗑️ Clear Wishlist</button>
+                        </form>
+                    </div>
+                    <div class="col-md-3 description_text">
+                        <div class="sort-by">
+	                        <span>Sort by:</span>
+                            <!-- this will work in the next phase -->
+	                        <select id="sort-by-select" class="SortBy-select" onchange="location.href=this.value;">
+                                <option disabled selected value="">Sort products by…</option>
+                                <option value="{{ url_for('main.sorted_wishlist', criteria='brand:asc') }}">Brand Name A–Z</option>
+                                <option value="{{ url_for('main.sorted_wishlist', criteria='brand:desc') }}">Brand Name Z–A</option>
+                                <option value="{{ url_for('main.sorted_wishlist', criteria='price:asc') }}">Price (Low to High)</option>
+                                <option value="{{ url_for('main.sorted_wishlist', criteria='price:desc') }}">Price (High to Low)</option>
+                            </select>
+                        </div>
+                        {% if criteria %}
+                            <p class="mt-2 text-muted">
+                                Currently sorted by:
+                                    {% if criteria == 'brand:asc' %}Brand Name A–Z
+                                    {% elif criteria == 'brand:desc' %}Brand Name Z–A
+                                    {% elif criteria == 'price:asc' %}Price (Low to High)
+                                    {% elif criteria == 'price:desc' %}Price (High to Low)
+                                    {% else %}{{ criteria | capitalize }}
+                                    {% endif %}
+                            </p>
+                        {% endif %}
+                    </div>
+            </div>
+
+            <hr>
+            <div class="container"> 
+                <div class="row g-4">
+                    {% for product in products%}
+                    <!-- Create a card for each product we have -->
+                    <div class="col-12 col-sm-6 col-md-3 mb-4 wishlist-item" data-id="{{ product.id }}"> <!-- wrapping to give us the size we want across various screen sizes -->   
+                            <div class="card h-100">
+                                <img src="{{ url_for('static', filename='img/' + product.image) }}" style="padding-top: 10px;" class="card-img-top" alt="...">
+                                    <div class="card-body">
+                                        <hr>
+                                        <h5 class="card-name">{{ product.name }}</h5>
+                                        {% if product.on_sale %}
+                                            <p class="card-price text-danger">
+                                            ${{ '%.0f' | format(product.price - product.sale_reduction) }}
+                                                <span class="text-muted" style="text-decoration: line-through;">
+                                                    ${{ '%.0f' | format(product.price) }}
+                                                </span>
+                                            </p>
+                                        {% else %}
+                                        <p class="card-price">${{ '%.0f' | format(product.price) }}</p>
+                                        {% endif %}
+                                        {% if product.stock == 0 %}
+                                            <p class="card-name" style="color: red;">
+                                            ❌ Out of stock
+                                            </p>
+                                        {% elif product.stock <= 4 %}
+                                            <p class="card-name" style="color: orange;">
+                                            ⚠️ Low stock ({{ product.stock }})
+                                            </p>
+                                        {% else %}
+                                            <p class="card-name" style="color: green;">
+                                            ✅ In stock ({{ product.stock }})
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                    <div class="card-footer">
+                                        <small class="text-muted"><a href="{{ url_for('main.product_detail', product_id=product.id) }}" class="btn btn-primary">Details</a></small>
+                                        <!-- this is the check out icon -->
+                                        {% if product.stock > 0 %}
+                                            <form action="{{ url_for('main.order') }}" method="POST" style="display: inline; float: right;">
+                                                <input type="hidden" name="product_id" value="{{ product.id }}">
+                                                    <button type="submit" class="add-to-cart-btn p-0" title="Add to Cart" style="background: none; border: none;">
+                                                        <svg class="add-to-cart-icon w-6 h-6" style="float: right; padding-top: 5px;" xmlns="http://www.w3.org/2000/svg" width="35" height="35" fill="none" viewBox="0 0 24 24">
+                                                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 4h1.5L9 16m0 0h8m-8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm-8.5-3h9.25L19 7h-1M8 7h-.688M13 5v4m-2-2h4"/>
+                                                        </svg>
+                                                    </button>
+                                                </form>
+                                        {% endif %}
+                                        <!-- remove from the wish list -->
+                                        <form action="{{ url_for('main.remove_from_wishlist') }}" method="POST" class="remove-form" style="display: inline; float: right;">
+                                            <input type="hidden" name="product_id" value="{{ product.id }}">
+                                                <button type="submit" class="wishlist-remove-btn" title="Remove from Wishlist" style="background: none; border: none">
+                                                    <svg class="wishlist-icon w-6 h-6" style="float: right; padding-top: 0px;" xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="none" viewBox="0 0 25 25"><defs><style>.cls-1{fill:#231f20}</style></defs><g id="trash">
+                                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M20.5 4h-3.64l-.69-2.06a1.37 1.37 0 0 0-1.3-.94h-4.74a1.37 1.37 0 0 0-1.3.94L8.14 4H4.5a.5.5 0 0 0 0 1h.34l1 17.59A1.45 1.45 0 0 0 7.2 24h10.6a1.45 1.45 0 0 0 1.41-1.41L20.16 5h.34a.5.5 0 0 0 0-1zM9.77 2.26a.38.38 0 0 1 .36-.26h4.74a.38.38 0 0 1 .36.26L15.81 4H9.19zm8.44 20.27a.45.45 0 0 1-.41.47H7.2a.45.45 0 0 1-.41-.47L5.84 5h13.32z"/>
+                                                        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9.5 10a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 1 0v-7a.5.5 0 0 0-.5-.5zM12.5 9a.5.5 0 0 0-.5.5v9a.5.5 0 0 0 1 0v-9a.5.5 0 0 0-.5-.5zM15.5 10a.5.5 0 0 0-.5.5v7a.5.5 0 0 0 1 0v-7a.5.5 0 0 0-.5-.5z"/>
+                                                        
+                                                    </svg>
+                                                </button>
+                                        </form>
+                                    </div>
+                            
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <br>
+{% endblock %}

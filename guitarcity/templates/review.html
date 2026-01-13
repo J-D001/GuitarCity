@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block main %}
+<div class="container description_text">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+  <div class="row mt-4">
+    <div class="col-8">
+      <h1>Review Your Order</h1>
+      <p>Please confirm your details and order summary before placing your order.</p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-10">
+      <h3>Cart Summary:</h3>
+      <table class="table">
+        <thead class="description_text" style="background-color: rgb(231, 222, 222);">
+          <tr>
+            <th style="border-bottom: 2px solid #8a7165;">Item</th>
+            <th class="text-center" style="border-bottom: 2px solid #8a7165;">Qty</th>
+            <th class="text-end" style="border-bottom: 2px solid #8a7165;">Price</th>
+            <th class="text-end" style="border-bottom: 2px solid #8a7165;">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody class="description_text" style="background-color: rgb(249, 245, 245);">
+          {% for item in order.items %}
+            {% if item.product.on_sale %}
+                {% set unit_price = item.product.price - item.product.sale_reduction %}
+            {% else %}
+                {% set unit_price = item.product.price %}
+            {% endif %}
+            <tr>
+              <td>
+                {{ item.product.name }}
+                  {% if item.product.on_sale %}
+                    <span class="badge bg-danger ms-2" style="color: white;">🔥 On Sale</span>
+                  {% endif %}
+              </td>
+              <td class="text-center">{{ item.quantity }}</td>
+              <td class="text-end">
+                {% if item.product.on_sale %}
+                  <span class="text-danger">${{ '%.2f' | format(unit_price) }}</span>
+                    {% else %}
+                      ${{ '%.2f' | format(unit_price) }}
+                    {% endif %}
+              </td>
+              <td class="text-end">${{ '%.2f' | format(unit_price * item.quantity) }}</td>
+            </tr>
+          {% endfor %}
+          <tr class="fw-bold">
+            <td colspan="3" class="text-end fw-bold" style="font-weight: bold; text-align: right;">Subtotal:</td>
+            <td class="text-end" style="font-weight: bold;">${{ '%.2f' | format(cart_total) }}</td>
+          </tr>
+          {% if cart_total < 100 %}
+            <tr class="fw-bold">
+                <td colspan="3" class="text-end">
+                    Shipping: <small class="text-muted">(Orders under $100 incur $20 flat fee)</small>
+                </td>
+                    <td class="text-end">${{ '%.2f' | format(20.00) }}</td>
+                </tr>
+          {% else %}
+            <tr class="fw-bold">
+                <td colspan="4" class="text-end text-success" style="text-align: right;">
+                    Shipping: 🎉 Free shipping applied — you saved $20!
+                </td>
+            </tr>
+          {% endif %}
+          <tr class="fw-bold" style="border-top: 2px solid #8a7165; border-bottom: 2px solid #8a7165; background-color: rgb(231, 222, 222);">
+            <td colspan="3" class="text-end" style="font-weight: bold; text-align: right;" >Total:</td>
+            <td class="text-end" style="font-weight: bold;">
+              {% if cart_total < 100 %}
+                ${{ '%.2f' | format(cart_total + 20) }}
+              {% else %}
+                ${{ '%.2f' | format(cart_total) }}
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-8">
+      <h3>Contact Details</h3>
+      <p><strong>Name:</strong> {{ data.firstname }} {{ data.surname }}</p>
+      <p><strong>Email:</strong> {{ data.email }}</p>
+      <p><strong>Phone:</strong> {{ data.phone }}</p>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-8">
+      <hr style="height:1px; border:none; color:#8a7165; background-color: #8a7165; align-items: first baseline;">
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-8">
+        <h3>
+            {% if data.same_as_shipping == 'yes' %}
+                Shipping and Billing Address
+            {% else %}
+                Shipping Address
+            {% endif %}
+        </h3>
+      <p>{{ data.ship.street }}, {{ data.ship.city }}, {{ data.ship.state }} {{ data.ship.postcode }}, {{ data.ship.country }}</p>
+    </div>
+  </div>
+
+  {% if data.same_as_shipping == 'no' %}
+    <div class="row">
+      <div class="col-md-8">
+        <h3>Billing Address</h3>
+        <p>{{ data.bill.street }}, {{ data.bill.city }}, {{ data.bill.state }} {{ data.bill.postcode }}, {{ data.bill.country }}</p>
+      </div>
+    </div>
+  {% endif %}
+  <div class="row">
+    <div class="col-md-8">
+      <hr style="height:1px; border:none; color:#8a7165; background-color: #8a7165; align-items: first baseline;">
+    </div>
+  </div>
+  <form method="POST">
+    <div class="row">
+        <div class="col-md-3 mb-2">
+        <a href="{{ url_for('main.checkout') }}" class="btn btn-outline-secondary w-100">← Edit Details</a>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4">
+        <button type="submit" class="btn btn-success w-100">Confirm and Place Order</button>
+        </div>
+    </div>
+    </form>
+  <br>
+</div>
+</div>
+</div>
+
+{% endblock %}
